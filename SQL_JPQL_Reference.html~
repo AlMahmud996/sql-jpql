@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL + JPQL Complete Reference</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #1a1d27;
+    --bg3: #22263a;
+    --border: #2e3250;
+    --text: #e2e4f0;
+    --text2: #8b90b8;
+    --purple: #a78bfa;
+    --green: #34d399;
+    --orange: #fb923c;
+    --blue: #60a5fa;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --cyan: #22d3ee;
+    --sidebar-w: 220px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: var(--sidebar-w); min-width: var(--sidebar-w);
+    background: var(--bg2); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 12px 0; flex-shrink: 0;
+  }
+  .sidebar-title { font-size: 11px; font-weight: 700; color: var(--purple); letter-spacing: .1em; text-transform: uppercase; padding: 14px 16px 6px; }
+  .cat-label { font-size: 10px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; padding: 14px 16px 4px; }
+  .nav-item { display: block; padding: 6px 16px; font-size: 12.5px; color: var(--text2); cursor: pointer; border-left: 2px solid transparent; transition: all .12s; }
+  .nav-item:hover { color: var(--text); background: var(--bg3); }
+  .nav-item.active { color: var(--purple); border-left-color: var(--purple); background: rgba(167,139,250,.08); }
+
+  /* MAIN */
+  #main { flex: 1; overflow-y: auto; padding: 0; }
+  .section { padding: 28px 32px; border-bottom: 1px solid var(--border); }
+  .section:last-child { border-bottom: none; }
+  .sec-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .sec-sub { font-size: 13px; color: var(--text2); margin-bottom: 18px; }
+
+  /* BADGES */
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; margin-left: 6px; vertical-align: middle; }
+  .badge-sql { background: rgba(96,165,250,.15); color: var(--blue); }
+  .badge-jpql { background: rgba(52,211,153,.15); color: var(--green); }
+  .badge-note { background: rgba(251,191,36,.15); color: var(--yellow); }
+  .badge-na { background: rgba(139,144,184,.12); color: var(--text2); }
+
+  /* LABELS */
+  .cmd-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text2); margin: 18px 0 6px; display: flex; align-items: center; gap: 2px; }
+  .cmd-label:first-child { margin-top: 0; }
+
+  /* CODE BLOCKS */
+  pre {
+    background: #0a0c12; border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12.5px; line-height: 1.8; overflow-x: auto;
+    margin: 4px 0 10px; white-space: pre;
+  }
+  .kw { color: var(--purple); font-weight: 600; }
+  .tbl { color: var(--cyan); }
+  .col { color: var(--orange); }
+  .val { color: var(--green); }
+  .cm { color: #4b5280; font-style: italic; }
+  .ann { color: var(--blue); }
+
+  /* CALLOUTS */
+  .note { background: rgba(251,191,36,.08); border-left: 3px solid var(--yellow); border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 12.5px; color: var(--text); margin: 6px 0 12px; line-height: 1.65; }
+  .info { background: rgba(96,165,250,.08); border-left: 3px solid var(--blue); border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 12.5px; color: var(--text); margin: 6px 0 12px; line-height: 1.65; }
+  .danger { background: rgba(248,113,113,.08); border-left: 3px solid var(--red); border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 12.5px; color: var(--text); margin: 6px 0 12px; line-height: 1.65; }
+  .success { background: rgba(52,211,153,.08); border-left: 3px solid var(--green); border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 12.5px; color: var(--text); margin: 6px 0 12px; line-height: 1.65; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  code { background: var(--bg3); padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 12px; color: var(--orange); }
+
+  /* SEARCH */
+  .search-wrap { padding: 10px 12px; }
+  #search { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; color: var(--text); font-size: 12px; outline: none; }
+  #search::placeholder { color: var(--text2); }
+  #search:focus { border-color: var(--purple); }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sidebar-title">SQL + JPQL Ref</div>
+  <div class="search-wrap"><input id="search" type="text" placeholder="Search commands..." oninput="filterNav(this.value)"></div>
+  <div id="nav-content"></div>
+</div>
+
+<div id="main"></div>
+
+<script>
+const sections = [
+// ─────────────────────────────────────────────
+{ cat:'DDL', id:'create-table', title:'CREATE TABLE',
+  sub:'Define a new table with columns, types and constraints',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DDL</span> <span class="badge badge-na">No JPQL — use @Entity</span></div>
+<pre><span class="kw">CREATE TABLE</span> <span class="tbl">students</span> (
+    <span class="col">id</span>            <span class="kw">BIGINT PRIMARY KEY AUTO_INCREMENT</span>,
+    <span class="col">name</span>          <span class="kw">VARCHAR</span>(<span class="val">100</span>) <span class="kw">NOT NULL</span>,
+    <span class="col">email</span>         <span class="kw">VARCHAR</span>(<span class="val">150</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    <span class="col">age</span>           <span class="kw">INT</span>,
+    <span class="col">gpa</span>           <span class="kw">DECIMAL</span>(<span class="val">3,2</span>),
+    <span class="col">enrolled_at</span>   <span class="kw">DATE DEFAULT</span> <span class="kw">CURRENT_DATE</span>,
+    <span class="col">department_id</span> <span class="kw">BIGINT</span>,
+    <span class="kw">FOREIGN KEY</span> (<span class="col">department_id</span>) <span class="kw">REFERENCES</span> <span class="tbl">departments</span>(<span class="col">id</span>)
+);</pre>
+<div class="cmd-label">JPA / Spring Boot equivalent <span class="badge badge-jpql">@Entity</span></div>
+<pre><span class="ann">@Entity</span>
+<span class="ann">@Table</span>(name = <span class="val">"students"</span>)
+<span class="kw">public class</span> Student {
+
+    <span class="ann">@Id</span>
+    <span class="ann">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="kw">private</span> Long id;
+
+    <span class="ann">@Column</span>(nullable = <span class="val">false</span>, length = <span class="val">100</span>)
+    <span class="kw">private</span> String name;
+
+    <span class="ann">@Column</span>(unique = <span class="val">true</span>, nullable = <span class="val">false</span>)
+    <span class="kw">private</span> String email;
+
+    <span class="kw">private</span> Integer age;
+
+    <span class="ann">@Column</span>(precision = <span class="val">3</span>, scale = <span class="val">2</span>)
+    <span class="kw">private</span> BigDecimal gpa;
+
+    <span class="ann">@ManyToOne</span>(fetch = FetchType.LAZY)
+    <span class="ann">@JoinColumn</span>(name = <span class="val">"department_id"</span>)
+    <span class="kw">private</span> Department department;
+}</pre>
+<div class="note">Set <code>spring.jpa.hibernate.ddl-auto=create</code> or <code>update</code> — Hibernate auto-generates the table from the entity.</div>`
+},
+
+{ cat:'DDL', id:'alter-table', title:'ALTER TABLE',
+  sub:'Add, modify, rename, or drop columns and constraints',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DDL</span></div>
+<pre><span class="cm">-- Add a column</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span> <span class="kw">ADD COLUMN</span> <span class="col">phone</span> <span class="kw">VARCHAR</span>(<span class="val">20</span>);
+
+<span class="cm">-- Modify column type/size</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span> <span class="kw">MODIFY COLUMN</span> <span class="col">name</span> <span class="kw">VARCHAR</span>(<span class="val">200</span>);
+
+<span class="cm">-- Rename a column (MySQL 8+)</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span> <span class="kw">RENAME COLUMN</span> <span class="col">gpa</span> <span class="kw">TO</span> <span class="col">grade_point</span>;
+
+<span class="cm">-- Drop a column</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span> <span class="kw">DROP COLUMN</span> <span class="col">phone</span>;
+
+<span class="cm">-- Add CHECK constraint</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span> <span class="kw">ADD CONSTRAINT</span> chk_age <span class="kw">CHECK</span> (<span class="col">age</span> &gt;= <span class="val">16</span>);
+
+<span class="cm">-- Add FOREIGN KEY</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span>
+    <span class="kw">ADD CONSTRAINT</span> fk_dept
+    <span class="kw">FOREIGN KEY</span> (<span class="col">department_id</span>) <span class="kw">REFERENCES</span> <span class="tbl">departments</span>(<span class="col">id</span>);
+
+<span class="cm">-- Rename table</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span> <span class="kw">RENAME TO</span> <span class="tbl">learners</span>;</pre>
+<div class="note">In Spring Boot, use <strong>Flyway</strong> or <strong>Liquibase</strong> for schema migrations — not manual ALTER in production.</div>`
+},
+
+{ cat:'DDL', id:'drop-truncate', title:'DROP / TRUNCATE',
+  sub:'Remove tables or clear all rows',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DDL</span></div>
+<pre><span class="cm">-- Drop table (removes structure + all data)</span>
+<span class="kw">DROP TABLE</span> <span class="tbl">students</span>;
+<span class="kw">DROP TABLE IF EXISTS</span> <span class="tbl">students</span>;
+
+<span class="cm">-- Drop with cascade (removes dependent FK constraints too)</span>
+<span class="kw">DROP TABLE</span> <span class="tbl">departments</span> <span class="kw">CASCADE</span>;
+
+<span class="cm">-- TRUNCATE: removes all rows, resets auto-increment, very fast</span>
+<span class="kw">TRUNCATE TABLE</span> <span class="tbl">students</span>;</pre>
+<div class="danger"><strong>TRUNCATE</strong> cannot be rolled back in MySQL and resets the AUTO_INCREMENT counter. Use <code>DELETE FROM students</code> inside a transaction if you need rollback safety.</div>`
+},
+
+{ cat:'DDL', id:'indexes', title:'CREATE INDEX',
+  sub:'Speed up query lookups on frequently filtered columns',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DDL</span></div>
+<pre><span class="cm">-- Basic index</span>
+<span class="kw">CREATE INDEX</span> idx_student_name <span class="kw">ON</span> <span class="tbl">students</span>(<span class="col">name</span>);
+
+<span class="cm">-- Unique index</span>
+<span class="kw">CREATE UNIQUE INDEX</span> idx_student_email <span class="kw">ON</span> <span class="tbl">students</span>(<span class="col">email</span>);
+
+<span class="cm">-- Composite index (column order matters!)</span>
+<span class="kw">CREATE INDEX</span> idx_dept_name <span class="kw">ON</span> <span class="tbl">students</span>(<span class="col">department_id</span>, <span class="col">name</span>);
+
+<span class="cm">-- Drop index</span>
+<span class="kw">DROP INDEX</span> idx_student_name <span class="kw">ON</span> <span class="tbl">students</span>;</pre>
+<div class="cmd-label">JPA equivalent <span class="badge badge-jpql">@Index</span></div>
+<pre><span class="ann">@Table</span>(name = <span class="val">"students"</span>, indexes = {
+    <span class="ann">@Index</span>(name = <span class="val">"idx_student_name"</span>,  columnList = <span class="val">"name"</span>),
+    <span class="ann">@Index</span>(name = <span class="val">"idx_dept_name"</span>,     columnList = <span class="val">"department_id, name"</span>),
+    <span class="ann">@Index</span>(name = <span class="val">"idx_student_email"</span>, columnList = <span class="val">"email"</span>, unique = <span class="val">true</span>)
+})</pre>`
+},
+
+// ─────────────────────────────────────────────
+{ cat:'DML', id:'insert', title:'INSERT',
+  sub:'Add new rows to a table',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DML</span></div>
+<pre><span class="cm">-- Single row</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">students</span> (<span class="col">name</span>, <span class="col">email</span>, <span class="col">age</span>, <span class="col">department_id</span>)
+<span class="kw">VALUES</span> (<span class="val">'Al Mahmud'</span>, <span class="val">'al@aiub.edu'</span>, <span class="val">22</span>, <span class="val">1</span>);
+
+<span class="cm">-- Multiple rows at once</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">students</span> (<span class="col">name</span>, <span class="col">email</span>, <span class="col">age</span>)
+<span class="kw">VALUES</span>
+    (<span class="val">'Farhan'</span>, <span class="val">'farhan@aiub.edu'</span>, <span class="val">21</span>),
+    (<span class="val">'Nadia'</span>,  <span class="val">'nadia@aiub.edu'</span>,  <span class="val">23</span>),
+    (<span class="val">'Rafi'</span>,   <span class="val">'rafi@aiub.edu'</span>,   <span class="val">20</span>);
+
+<span class="cm">-- Insert from SELECT result</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">alumni</span> (<span class="col">name</span>, <span class="col">email</span>)
+<span class="kw">SELECT</span> <span class="col">name</span>, <span class="col">email</span> <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">age</span> &gt; <span class="val">24</span>;
+
+<span class="cm">-- INSERT OR IGNORE (skip if duplicate key)</span>
+<span class="kw">INSERT IGNORE INTO</span> <span class="tbl">students</span> (<span class="col">name</span>, <span class="col">email</span>) <span class="kw">VALUES</span> (<span class="val">'Al'</span>, <span class="val">'al@aiub.edu'</span>);
+
+<span class="cm">-- UPSERT: insert or update on duplicate</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">students</span> (<span class="col">id</span>, <span class="col">name</span>, <span class="col">email</span>)
+<span class="kw">VALUES</span> (<span class="val">1</span>, <span class="val">'Al Mahmud'</span>, <span class="val">'al@aiub.edu'</span>)
+<span class="kw">ON DUPLICATE KEY UPDATE</span> <span class="col">name</span> = <span class="kw">VALUES</span>(<span class="col">name</span>);</pre>
+<div class="cmd-label">JPQL / JPA <span class="badge badge-jpql">repo.save()</span></div>
+<pre><span class="cm">// Single insert</span>
+Student s = <span class="kw">new</span> Student();
+s.setName(<span class="val">"Al Mahmud"</span>);
+s.setEmail(<span class="val">"al@aiub.edu"</span>);
+s.setAge(<span class="val">22</span>);
+studentRepo.save(s);
+
+<span class="cm">// Batch insert</span>
+List&lt;Student&gt; list = List.of(s1, s2, s3);
+studentRepo.saveAll(list);
+
+<span class="cm">// JPQL has no INSERT statement — always use save() / saveAll()</span></pre>`
+},
+
+{ cat:'DML', id:'select', title:'SELECT basics',
+  sub:'Read data from one or more columns',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DML</span></div>
+<pre><span class="cm">-- All columns</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- Specific columns</span>
+<span class="kw">SELECT</span> <span class="col">id</span>, <span class="col">name</span>, <span class="col">email</span> <span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- Column alias</span>
+<span class="kw">SELECT</span> <span class="col">name</span> <span class="kw">AS</span> student_name, <span class="col">age</span> <span class="kw">AS</span> years <span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- Distinct values only</span>
+<span class="kw">SELECT DISTINCT</span> <span class="col">department_id</span> <span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- Limit rows</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">LIMIT</span> <span class="val">10</span>;
+
+<span class="cm">-- Limit with offset (pagination)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">LIMIT</span> <span class="val">10</span> <span class="kw">OFFSET</span> <span class="val">20</span>;  <span class="cm">-- page 3</span>
+
+<span class="cm">-- Computed column</span>
+<span class="kw">SELECT</span> <span class="col">name</span>, <span class="col">gpa</span> * <span class="val">25</span> <span class="kw">AS</span> score <span class="kw">FROM</span> <span class="tbl">students</span>;</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">@Query</span></div>
+<pre><span class="cm">// Select all</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s"</span>)
+List&lt;Student&gt; findAllStudents();
+
+<span class="cm">// Select specific fields → DTO projection</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT new com.example.dto.StudentDTO(s.id, s.name, s.email) FROM Student s"</span>)
+List&lt;StudentDTO&gt; findSummaries();
+
+<span class="cm">// Distinct</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT DISTINCT s.department FROM Student s"</span>)
+List&lt;Department&gt; findUniqueDepts();
+
+<span class="cm">// Built-in findAll() from JpaRepository</span>
+List&lt;Student&gt; findAll();
+
+<span class="cm">// Paging — replaces LIMIT / OFFSET</span>
+Page&lt;Student&gt; findAll(Pageable pageable);
+<span class="cm">// Usage: repo.findAll(PageRequest.of(0, 10))  ← page 0, size 10</span></pre>`
+},
+
+{ cat:'DML', id:'where', title:'WHERE & conditions',
+  sub:'Filter rows using =, >, LIKE, IN, BETWEEN, IS NULL, NOT',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DML</span></div>
+<pre><span class="cm">-- Equality</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">age</span> = <span class="val">22</span>;
+
+<span class="cm">-- Comparison operators: &gt;  &lt;  &gt;=  &lt;=  !=</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">gpa</span> &gt;= <span class="val">3.5</span> <span class="kw">AND</span> <span class="col">age</span> &lt; <span class="val">25</span>;
+
+<span class="cm">-- LIKE: % = any chars,  _ = single char</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">name</span> <span class="kw">LIKE</span> <span class="val">'Al%'</span>;       <span class="cm">-- starts with Al</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">name</span> <span class="kw">LIKE</span> <span class="val">'%mahmud%'</span>;   <span class="cm">-- contains</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">email</span> <span class="kw">LIKE</span> <span class="val">'%@aiub.edu'</span>; <span class="cm">-- ends with</span>
+
+<span class="cm">-- BETWEEN (inclusive)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">age</span> <span class="kw">BETWEEN</span> <span class="val">18</span> <span class="kw">AND</span> <span class="val">25</span>;
+
+<span class="cm">-- IN list</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">department_id</span> <span class="kw">IN</span> (<span class="val">1</span>, <span class="val">2</span>, <span class="val">3</span>);
+
+<span class="cm">-- NOT IN</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">department_id</span> <span class="kw">NOT IN</span> (<span class="val">4</span>, <span class="val">5</span>);
+
+<span class="cm">-- NULL checks</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">phone</span> <span class="kw">IS NULL</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">phone</span> <span class="kw">IS NOT NULL</span>;
+
+<span class="cm">-- OR / NOT</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">age</span> = <span class="val">20</span> <span class="kw">OR</span> <span class="col">age</span> = <span class="val">22</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="kw">NOT</span> <span class="col">age</span> = <span class="val">22</span>;</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">@Query + derived methods</span></div>
+<pre><span class="cm">// Equality — derived method</span>
+List&lt;Student&gt; findByAge(int age);
+
+<span class="cm">// Greater than / less than</span>
+List&lt;Student&gt; findByGpaGreaterThanEqual(double gpa);
+
+<span class="cm">// LIKE</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE s.name LIKE :kw"</span>)
+List&lt;Student&gt; findByNameLike(<span class="ann">@Param</span>(<span class="val">"kw"</span>) String kw);
+<span class="cm">// Call: repo.findByNameLike("%Al%")</span>
+
+<span class="cm">// Derived LIKE</span>
+List&lt;Student&gt; findByNameContainingIgnoreCase(String keyword);
+
+<span class="cm">// BETWEEN</span>
+List&lt;Student&gt; findByAgeBetween(int lo, int hi);
+
+<span class="cm">// IN</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE s.department.id IN :ids"</span>)
+List&lt;Student&gt; findByDeptIds(<span class="ann">@Param</span>(<span class="val">"ids"</span>) List&lt;Long&gt; ids);
+
+<span class="cm">// NULL check</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE s.phone IS NULL"</span>)
+List&lt;Student&gt; findWithNoPhone();</pre>`
+},
+
+{ cat:'DML', id:'update', title:'UPDATE',
+  sub:'Modify existing column values in one or many rows',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DML</span></div>
+<pre><span class="cm">-- Update one column</span>
+<span class="kw">UPDATE</span> <span class="tbl">students</span> <span class="kw">SET</span> <span class="col">age</span> = <span class="val">23</span> <span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">1</span>;
+
+<span class="cm">-- Update multiple columns</span>
+<span class="kw">UPDATE</span> <span class="tbl">students</span>
+<span class="kw">SET</span> <span class="col">name</span> = <span class="val">'Al Mahmud Sifti'</span>, <span class="col">email</span> = <span class="val">'sifti@aiub.edu'</span>
+<span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">1</span>;
+
+<span class="cm">-- Bulk conditional update</span>
+<span class="kw">UPDATE</span> <span class="tbl">students</span> <span class="kw">SET</span> <span class="col">gpa</span> = <span class="col">gpa</span> + <span class="val">0.1</span>
+<span class="kw">WHERE</span> <span class="col">department_id</span> = <span class="val">2</span>;
+
+<span class="cm">-- Update with subquery</span>
+<span class="kw">UPDATE</span> <span class="tbl">students</span> <span class="kw">SET</span> <span class="col">gpa</span> = <span class="val">4.0</span>
+<span class="kw">WHERE</span> <span class="col">id</span> <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> <span class="col">id</span> <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">gpa</span> &gt;= <span class="val">3.9</span>
+);</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">@Modifying @Query</span></div>
+<pre><span class="cm">// JPQL bulk update</span>
+<span class="ann">@Modifying</span>
+<span class="ann">@Transactional</span>
+<span class="ann">@Query</span>(<span class="val">"UPDATE Student s SET s.email = :email WHERE s.id = :id"</span>)
+<span class="kw">int</span> updateEmail(<span class="ann">@Param</span>(<span class="val">"id"</span>) Long id, <span class="ann">@Param</span>(<span class="val">"email"</span>) String email);
+
+<span class="cm">// Bulk bump GPA</span>
+<span class="ann">@Modifying</span> <span class="ann">@Transactional</span>
+<span class="ann">@Query</span>(<span class="val">"UPDATE Student s SET s.gpa = s.gpa + 0.1 WHERE s.department.id = :deptId"</span>)
+<span class="kw">int</span> bumpGpa(<span class="ann">@Param</span>(<span class="val">"deptId"</span>) Long deptId);
+
+<span class="cm">// Single entity update — use save()</span>
+Student s = studentRepo.findById(<span class="val">1L</span>).orElseThrow();
+s.setEmail(<span class="val">"new@aiub.edu"</span>);
+studentRepo.save(s); <span class="cm">// Hibernate detects dirty fields → UPDATE</span></pre>`
+},
+
+{ cat:'DML', id:'delete', title:'DELETE',
+  sub:'Remove specific rows or all rows from a table',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DML</span></div>
+<pre><span class="cm">-- Delete by ID</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">5</span>;
+
+<span class="cm">-- Delete with condition</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">age</span> &lt; <span class="val">18</span>;
+
+<span class="cm">-- Delete with subquery</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">department_id</span> <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> <span class="col">id</span> <span class="kw">FROM</span> <span class="tbl">departments</span> <span class="kw">WHERE</span> <span class="col">name</span> = <span class="val">'Closed'</span>
+);
+
+<span class="cm">-- Delete all rows (transaction-safe)</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">students</span>;</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">@Modifying @Query / deleteBy</span></div>
+<pre><span class="cm">// Built-in delete by ID</span>
+studentRepo.deleteById(<span class="val">5L</span>);
+studentRepo.deleteAll();
+
+<span class="cm">// Derived delete method</span>
+<span class="ann">@Transactional</span>
+<span class="kw">void</span> deleteByDepartmentId(Long deptId);
+
+<span class="cm">// JPQL bulk delete</span>
+<span class="ann">@Modifying</span>
+<span class="ann">@Transactional</span>
+<span class="ann">@Query</span>(<span class="val">"DELETE FROM Student s WHERE s.age &lt; :minAge"</span>)
+<span class="kw">int</span> deleteUnderAge(<span class="ann">@Param</span>(<span class="val">"minAge"</span>) <span class="kw">int</span> minAge);</pre>`
+},
+
+// ─────────────────────────────────────────────
+{ cat:'DQL', id:'order-by', title:'ORDER BY',
+  sub:'Sort result rows ascending or descending',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">ORDER BY</span> <span class="col">name</span> <span class="kw">ASC</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">ORDER BY</span> <span class="col">gpa</span> <span class="kw">DESC</span>;
+
+<span class="cm">-- Multi-column sort</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">ORDER BY</span> <span class="col">department_id</span> <span class="kw">ASC</span>, <span class="col">name</span> <span class="kw">DESC</span>;
+
+<span class="cm">-- NULLs last</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">ORDER BY</span> <span class="col">gpa</span> <span class="kw">DESC NULLS LAST</span>;</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">ORDER BY / Sort</span></div>
+<pre><span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s ORDER BY s.name ASC"</span>)
+List&lt;Student&gt; findAllSortedByName();
+
+<span class="cm">// Dynamic sort</span>
+List&lt;Student&gt; findAll(Sort sort);
+<span class="cm">// Usage: repo.findAll(Sort.by(Sort.Direction.DESC, "gpa"))</span>
+
+<span class="cm">// Pageable with sort</span>
+Page&lt;Student&gt; findAll(Pageable pageable);
+<span class="cm">// Usage: PageRequest.of(0, 10, Sort.by("name").ascending())</span></pre>`
+},
+
+{ cat:'DQL', id:'group-by', title:'GROUP BY + HAVING',
+  sub:'Aggregate rows into groups and filter groups',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="cm">-- Count per department</span>
+<span class="kw">SELECT</span> <span class="col">department_id</span>, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> total
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">GROUP BY</span> <span class="col">department_id</span>;
+
+<span class="cm">-- Average GPA per department</span>
+<span class="kw">SELECT</span> <span class="col">department_id</span>, <span class="kw">AVG</span>(<span class="col">gpa</span>) <span class="kw">AS</span> avg_gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">GROUP BY</span> <span class="col">department_id</span>;
+
+<span class="cm">-- HAVING: filter groups (like WHERE but after grouping)</span>
+<span class="kw">SELECT</span> <span class="col">department_id</span>, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> total
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">GROUP BY</span> <span class="col">department_id</span>
+<span class="kw">HAVING COUNT</span>(*) &gt; <span class="val">5</span>;
+
+<span class="cm">-- WHERE + GROUP BY + HAVING (execution order)</span>
+<span class="kw">SELECT</span> <span class="col">department_id</span>, <span class="kw">AVG</span>(<span class="col">gpa</span>) avg_gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">age</span> &gt;= <span class="val">18</span>               <span class="cm">-- 1st: filter rows</span>
+<span class="kw">GROUP BY</span> <span class="col">department_id</span>       <span class="cm">-- 2nd: group them</span>
+<span class="kw">HAVING AVG</span>(<span class="col">gpa</span>) &gt;= <span class="val">3.0</span>      <span class="cm">-- 3rd: filter groups</span>
+<span class="kw">ORDER BY</span> avg_gpa <span class="kw">DESC</span>;       <span class="cm">-- 4th: sort</span></pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">@Query</span></div>
+<pre><span class="ann">@Query</span>(<span class="val">"SELECT s.department.name, COUNT(s) FROM Student s GROUP BY s.department.name"</span>)
+List&lt;Object[]&gt; countByDept();
+
+<span class="cm">// With HAVING</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s.department.id, AVG(s.gpa) FROM Student s GROUP BY s.department.id HAVING AVG(s.gpa) &gt;= :min"</span>)
+List&lt;Object[]&gt; deptsByMinGpa(<span class="ann">@Param</span>(<span class="val">"min"</span>) <span class="kw">double</span> min);
+
+<span class="cm">// Best practice: use a DTO constructor</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT new com.example.dto.DeptStats(s.department.name, COUNT(s), AVG(s.gpa)) FROM Student s GROUP BY s.department.name"</span>)
+List&lt;DeptStats&gt; getDeptStats();</pre>`
+},
+
+{ cat:'DQL', id:'aggregate', title:'Aggregate functions',
+  sub:'COUNT, SUM, AVG, MIN, MAX',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="kw">SELECT COUNT</span>(*)                         <span class="kw">FROM</span> <span class="tbl">students</span>;  <span class="cm">-- all rows</span>
+<span class="kw">SELECT COUNT</span>(<span class="col">gpa</span>)                      <span class="kw">FROM</span> <span class="tbl">students</span>;  <span class="cm">-- non-null gpa rows</span>
+<span class="kw">SELECT COUNT</span>(<span class="kw">DISTINCT</span> <span class="col">department_id</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT SUM</span>(<span class="col">age</span>)                        <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT AVG</span>(<span class="col">gpa</span>)                        <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT MIN</span>(<span class="col">gpa</span>), <span class="kw">MAX</span>(<span class="col">gpa</span>)            <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT ROUND</span>(<span class="kw">AVG</span>(<span class="col">gpa</span>), <span class="val">2</span>)             <span class="kw">FROM</span> <span class="tbl">students</span>;</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">@Query</span></div>
+<pre><span class="ann">@Query</span>(<span class="val">"SELECT COUNT(s)    FROM Student s"</span>) Long   countAll();
+<span class="ann">@Query</span>(<span class="val">"SELECT AVG(s.gpa) FROM Student s"</span>) Double avgGpa();
+<span class="ann">@Query</span>(<span class="val">"SELECT MIN(s.gpa) FROM Student s"</span>) Double minGpa();
+<span class="ann">@Query</span>(<span class="val">"SELECT MAX(s.gpa) FROM Student s"</span>) Double maxGpa();
+<span class="ann">@Query</span>(<span class="val">"SELECT SUM(s.age) FROM Student s"</span>) Long   sumAges();
+<span class="ann">@Query</span>(<span class="val">"SELECT COUNT(DISTINCT s.department) FROM Student s"</span>) Long countDepts();
+
+<span class="cm">// Derived count / exists</span>
+<span class="kw">long</span> countByDepartmentId(Long deptId);
+<span class="kw">boolean</span> existsByEmail(String email);</pre>`
+},
+
+{ cat:'DQL', id:'joins', title:'JOINs (all types)',
+  sub:'INNER, LEFT, RIGHT, FULL, CROSS, SELF join',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="cm">-- INNER JOIN: only rows with a match in both tables</span>
+<span class="kw">SELECT</span> s.name, d.name <span class="kw">AS</span> dept
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">INNER JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.department_id = d.id;
+
+<span class="cm">-- LEFT JOIN: all students, NULL dept if not matched</span>
+<span class="kw">SELECT</span> s.name, d.name
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">LEFT JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.department_id = d.id;
+
+<span class="cm">-- RIGHT JOIN: all departments even if no students</span>
+<span class="kw">SELECT</span> s.name, d.name
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">RIGHT JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.department_id = d.id;
+
+<span class="cm">-- FULL OUTER JOIN (MySQL: simulate with UNION)</span>
+<span class="kw">SELECT</span> s.name, d.name <span class="kw">FROM</span> <span class="tbl">students</span> s <span class="kw">LEFT JOIN</span>  <span class="tbl">departments</span> d <span class="kw">ON</span> s.department_id = d.id
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> s.name, d.name <span class="kw">FROM</span> <span class="tbl">students</span> s <span class="kw">RIGHT JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.department_id = d.id;
+
+<span class="cm">-- CROSS JOIN: every combination (no ON clause)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">CROSS JOIN</span> <span class="tbl">departments</span>;
+
+<span class="cm">-- SELF JOIN: compare rows in same table</span>
+<span class="kw">SELECT</span> a.name, b.name
+<span class="kw">FROM</span> <span class="tbl">students</span> a
+<span class="kw">JOIN</span> <span class="tbl">students</span> b <span class="kw">ON</span> a.department_id = b.department_id
+             <span class="kw">AND</span> a.id != b.id;
+
+<span class="cm">-- Multi-table JOIN</span>
+<span class="kw">SELECT</span> s.name, d.name, c.title
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.department_id = d.id
+<span class="kw">JOIN</span> <span class="tbl">courses</span>     c <span class="kw">ON</span> c.department_id = d.id;</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">JOIN / JOIN FETCH</span></div>
+<pre><span class="cm">// INNER JOIN (no ON — JPA knows the mapping)</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s JOIN s.department d WHERE d.name = :name"</span>)
+List&lt;Student&gt; findByDeptName(<span class="ann">@Param</span>(<span class="val">"name"</span>) String name);
+
+<span class="cm">// LEFT JOIN</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s LEFT JOIN s.department d WHERE d IS NULL"</span>)
+List&lt;Student&gt; findWithNoDept();
+
+<span class="cm">// JOIN FETCH — loads relation in ONE query (fixes N+1)</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT d FROM Department d JOIN FETCH d.students"</span>)
+List&lt;Department&gt; findAllWithStudents();
+
+<span class="cm">// Multiple JOIN FETCH (use DISTINCT to avoid duplicates)</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT DISTINCT d FROM Department d JOIN FETCH d.students JOIN FETCH d.courses"</span>)
+List&lt;Department&gt; findWithAll();</pre>
+<div class="note">JPQL <code>JOIN</code> navigates entity relationships — no <code>ON</code> clause needed since JPA already knows the FK from your <code>@JoinColumn</code> mapping.</div>`
+},
+
+{ cat:'DQL', id:'subqueries', title:'Subqueries',
+  sub:'Nested SELECT — IN, EXISTS, ALL, ANY, correlated',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="cm">-- Subquery in WHERE</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">gpa</span> &gt; (<span class="kw">SELECT AVG</span>(<span class="col">gpa</span>) <span class="kw">FROM</span> <span class="tbl">students</span>);
+
+<span class="cm">-- IN subquery</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">department_id</span> <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> <span class="col">id</span> <span class="kw">FROM</span> <span class="tbl">departments</span> <span class="kw">WHERE</span> <span class="col">name</span> <span class="kw">LIKE</span> <span class="val">'CSE%'</span>
+);
+
+<span class="cm">-- EXISTS: true if subquery returns any row</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">departments</span> d
+<span class="kw">WHERE EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="val">1</span> <span class="kw">FROM</span> <span class="tbl">students</span> s <span class="kw">WHERE</span> s.department_id = d.id
+);
+
+<span class="cm">-- NOT EXISTS</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">departments</span> d
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="val">1</span> <span class="kw">FROM</span> <span class="tbl">students</span> s <span class="kw">WHERE</span> s.department_id = d.id
+);
+
+<span class="cm">-- Correlated subquery (references outer query)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">WHERE</span> s.gpa = (
+    <span class="kw">SELECT MAX</span>(<span class="col">gpa</span>) <span class="kw">FROM</span> <span class="tbl">students</span>
+    <span class="kw">WHERE</span> <span class="col">department_id</span> = s.department_id
+);
+
+<span class="cm">-- ALL: must be true for every row in subquery</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">gpa</span> &gt;= <span class="kw">ALL</span> (<span class="kw">SELECT</span> <span class="col">gpa</span> <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">department_id</span> = <span class="val">2</span>);
+
+<span class="cm">-- ANY: true if any row matches</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">gpa</span> &gt; <span class="kw">ANY</span> (<span class="kw">SELECT</span> <span class="col">gpa</span> <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">department_id</span> = <span class="val">3</span>);</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">@Query</span></div>
+<pre><span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE s.gpa &gt; (SELECT AVG(st.gpa) FROM Student st)"</span>)
+List&lt;Student&gt; findAboveAverageGpa();
+
+<span class="ann">@Query</span>(<span class="val">"SELECT d FROM Department d WHERE EXISTS (SELECT s FROM Student s WHERE s.department = d)"</span>)
+List&lt;Department&gt; findNonEmptyDepts();
+
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE s.gpa >= ALL (SELECT st.gpa FROM Student st WHERE st.department.id = :id)"</span>)
+List&lt;Student&gt; findTopInDept(<span class="ann">@Param</span>(<span class="val">"id"</span>) Long id);</pre>`
+},
+
+{ cat:'DQL', id:'string-fns', title:'String functions',
+  sub:'UPPER, LOWER, LENGTH, CONCAT, SUBSTRING, TRIM, REPLACE',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="kw">SELECT UPPER</span>(<span class="col">name</span>), <span class="kw">LOWER</span>(<span class="col">email</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT LENGTH</span>(<span class="col">name</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT CONCAT</span>(<span class="col">name</span>, <span class="val">' — '</span>, <span class="col">email</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT SUBSTRING</span>(<span class="col">email</span>, <span class="val">1</span>, <span class="val">5</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT TRIM</span>(<span class="col">name</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT REPLACE</span>(<span class="col">email</span>, <span class="val">'aiub.edu'</span>, <span class="val">'example.com'</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT LOCATE</span>(<span class="val">'@'</span>, <span class="col">email</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;  <span class="cm">-- position of @</span>
+<span class="kw">SELECT LPAD</span>(<span class="kw">CAST</span>(<span class="col">id</span> <span class="kw">AS CHAR</span>), <span class="val">5</span>, <span class="val">'0'</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;  <span class="cm">-- 00001</span></pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">JPQL string functions</span></div>
+<pre><span class="cm">// JPQL supports: UPPER, LOWER, LENGTH, CONCAT, SUBSTRING, TRIM, LOCATE</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE LOWER(s.name) = LOWER(:name)"</span>)
+List&lt;Student&gt; findByNameIgnoreCase(<span class="ann">@Param</span>(<span class="val">"name"</span>) String name);
+
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE LENGTH(s.name) &gt; :len"</span>)
+List&lt;Student&gt; findLongNames(<span class="ann">@Param</span>(<span class="val">"len"</span>) <span class="kw">int</span> len);
+
+<span class="ann">@Query</span>(<span class="val">"SELECT CONCAT(s.name, ' - ', s.email) FROM Student s"</span>)
+List&lt;String&gt; findNameEmail();
+
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE LOCATE('@', s.email) &gt; 0"</span>)
+List&lt;Student&gt; findValidEmails();</pre>`
+},
+
+{ cat:'DQL', id:'date-fns', title:'Date & time functions',
+  sub:'NOW, CURDATE, YEAR, MONTH, DATEDIFF, DATE_FORMAT',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="kw">SELECT NOW</span>(), <span class="kw">CURDATE</span>(), <span class="kw">CURTIME</span>();
+<span class="kw">SELECT YEAR</span>(<span class="col">enrolled_at</span>), <span class="kw">MONTH</span>(<span class="col">enrolled_at</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT DATEDIFF</span>(<span class="kw">NOW</span>(), <span class="col">enrolled_at</span>) <span class="kw">AS</span> days_enrolled <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT DATE_FORMAT</span>(<span class="col">enrolled_at</span>, <span class="val">'%d/%m/%Y'</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+<span class="kw">SELECT DATE_ADD</span>(<span class="col">enrolled_at</span>, <span class="kw">INTERVAL</span> <span class="val">1</span> <span class="kw">YEAR</span>) <span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- Filter by date range</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">enrolled_at</span> <span class="kw">BETWEEN</span> <span class="val">'2023-01-01'</span> <span class="kw">AND</span> <span class="val">'2023-12-31'</span>;
+
+<span class="cm">-- Current month</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE MONTH</span>(<span class="col">enrolled_at</span>) = <span class="kw">MONTH</span>(<span class="kw">NOW</span>());</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">JPQL date functions</span></div>
+<pre><span class="cm">// JPQL date literals: CURRENT_DATE, CURRENT_TIME, CURRENT_TIMESTAMP</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE s.enrolledAt &lt; CURRENT_DATE"</span>)
+List&lt;Student&gt; findEnrolledBefore();
+
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE s.enrolledAt BETWEEN :start AND :end"</span>)
+List&lt;Student&gt; findByDateRange(
+    <span class="ann">@Param</span>(<span class="val">"start"</span>) LocalDate start,
+    <span class="ann">@Param</span>(<span class="val">"end"</span>) LocalDate end);
+
+<span class="cm">// DB-specific functions → use FUNCTION()</span>
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE FUNCTION('YEAR', s.enrolledAt) = :yr"</span>)
+List&lt;Student&gt; findByYear(<span class="ann">@Param</span>(<span class="val">"yr"</span>) <span class="kw">int</span> yr);</pre>`
+},
+
+{ cat:'DQL', id:'case-when', title:'CASE WHEN',
+  sub:'Conditional expressions inside SELECT, WHERE, ORDER BY',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="cm">-- Grade label from GPA</span>
+<span class="kw">SELECT</span> name,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> gpa &gt;= <span class="val">3.7</span> <span class="kw">THEN</span> <span class="val">'A+'</span>
+        <span class="kw">WHEN</span> gpa &gt;= <span class="val">3.3</span> <span class="kw">THEN</span> <span class="val">'A'</span>
+        <span class="kw">WHEN</span> gpa &gt;= <span class="val">3.0</span> <span class="kw">THEN</span> <span class="val">'B+'</span>
+        <span class="kw">ELSE</span> <span class="val">'B or below'</span>
+    <span class="kw">END AS</span> grade
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- CASE in aggregate (conditional count)</span>
+<span class="kw">SELECT</span>
+    <span class="kw">SUM</span>(<span class="kw">CASE WHEN</span> gpa &gt;= <span class="val">3.5</span> <span class="kw">THEN</span> <span class="val">1</span> <span class="kw">ELSE</span> <span class="val">0</span> <span class="kw">END</span>) <span class="kw">AS</span> honor_students,
+    <span class="kw">SUM</span>(<span class="kw">CASE WHEN</span> gpa &lt;  <span class="val">2.0</span> <span class="kw">THEN</span> <span class="val">1</span> <span class="kw">ELSE</span> <span class="val">0</span> <span class="kw">END</span>) <span class="kw">AS</span> at_risk
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- CASE in ORDER BY (NULLs to bottom)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">ORDER BY CASE WHEN</span> gpa <span class="kw">IS NULL THEN</span> <span class="val">1</span> <span class="kw">ELSE</span> <span class="val">0</span> <span class="kw">END</span>, gpa <span class="kw">DESC</span>;</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">CASE WHEN</span></div>
+<pre><span class="ann">@Query</span>(<span class="val">"SELECT s.name, CASE WHEN s.gpa &gt;= 3.7 THEN 'A+' WHEN s.gpa &gt;= 3.3 THEN 'A' ELSE 'B' END FROM Student s"</span>)
+List&lt;Object[]&gt; findGradeLabels();</pre>`
+},
+
+{ cat:'DQL', id:'union', title:'UNION / INTERSECT / EXCEPT',
+  sub:'Combine or compare result sets from multiple queries',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span></div>
+<pre><span class="cm">-- UNION: combine, remove duplicates</span>
+<span class="kw">SELECT</span> name, email <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> gpa &gt; <span class="val">3.5</span>
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> name, email <span class="kw">FROM</span> <span class="tbl">alumni</span>   <span class="kw">WHERE</span> gpa &gt; <span class="val">3.5</span>;
+
+<span class="cm">-- UNION ALL: keep duplicates (faster)</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> <span class="tbl">alumni</span>;
+
+<span class="cm">-- INTERSECT (MySQL 8.0.31+): rows in BOTH sets</span>
+<span class="kw">SELECT</span> email <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">INTERSECT</span>
+<span class="kw">SELECT</span> email <span class="kw">FROM</span> <span class="tbl">alumni</span>;
+
+<span class="cm">-- EXCEPT: in first but NOT in second</span>
+<span class="kw">SELECT</span> email <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">EXCEPT</span>
+<span class="kw">SELECT</span> email <span class="kw">FROM</span> <span class="tbl">alumni</span>;</pre>
+<div class="info">JPQL does not support UNION. Run two separate queries in Java and merge the lists, or use a native query with <code>nativeQuery = true</code>.</div>`
+},
+
+{ cat:'DQL', id:'window', title:'Window functions',
+  sub:'RANK, ROW_NUMBER, DENSE_RANK, LAG, LEAD, running totals',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span> <span class="badge badge-note">Native query only — no JPQL equivalent</span></div>
+<pre><span class="cm">-- ROW_NUMBER: unique sequential number per partition</span>
+<span class="kw">SELECT</span> name, gpa,
+    <span class="kw">ROW_NUMBER() OVER</span> (<span class="kw">PARTITION BY</span> department_id <span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>) <span class="kw">AS</span> row_num
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- RANK: tied rows get same rank, gaps after ties</span>
+<span class="kw">SELECT</span> name, gpa,
+    <span class="kw">RANK() OVER</span> (<span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>) <span class="kw">AS</span> overall_rank
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- DENSE_RANK: same rank for ties, NO gaps</span>
+<span class="kw">SELECT</span> name, gpa,
+    <span class="kw">DENSE_RANK() OVER</span> (<span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>) <span class="kw">AS</span> dense_rnk
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- Running total</span>
+<span class="kw">SELECT</span> name, age,
+    <span class="kw">SUM</span>(age) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> id <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> running_sum
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- LAG: value from previous row</span>
+<span class="kw">SELECT</span> name, gpa,
+    <span class="kw">LAG</span>(gpa, <span class="val">1</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> id) <span class="kw">AS</span> prev_gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- LEAD: value from next row</span>
+<span class="kw">SELECT</span> name, gpa,
+    <span class="kw">LEAD</span>(gpa, <span class="val">1</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> id) <span class="kw">AS</span> next_gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cm">-- NTILE: divide rows into N buckets</span>
+<span class="kw">SELECT</span> name, gpa,
+    <span class="kw">NTILE</span>(<span class="val">4</span>) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>) <span class="kw">AS</span> quartile
+<span class="kw">FROM</span> <span class="tbl">students</span>;</pre>
+<div class="cmd-label">Spring Boot — native query <span class="badge badge-jpql">nativeQuery=true</span></div>
+<pre><span class="ann">@Query</span>(value = <span class="val">"SELECT name, gpa, RANK() OVER (ORDER BY gpa DESC) AS rnk FROM students"</span>,
+       nativeQuery = <span class="val">true</span>)
+List&lt;Object[]&gt; findRanked();</pre>`
+},
+
+// ─────────────────────────────────────────────
+{ cat:'TCL', id:'transactions', title:'Transactions',
+  sub:'START TRANSACTION, COMMIT, ROLLBACK, SAVEPOINT',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">TCL</span></div>
+<pre><span class="kw">START TRANSACTION</span>;
+
+<span class="kw">UPDATE</span> <span class="tbl">students</span> <span class="kw">SET</span> <span class="col">gpa</span> = <span class="val">3.9</span> <span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">1</span>;
+<span class="kw">INSERT INTO</span> <span class="tbl">audit_log</span> (action) <span class="kw">VALUES</span> (<span class="val">'gpa_update'</span>);
+
+<span class="kw">SAVEPOINT</span> sp1;   <span class="cm">-- partial rollback point</span>
+
+<span class="kw">DELETE FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">5</span>;
+
+<span class="kw">ROLLBACK TO</span> sp1;  <span class="cm">-- undo only the DELETE</span>
+
+<span class="kw">COMMIT</span>;           <span class="cm">-- commit UPDATE + INSERT</span></pre>
+<div class="cmd-label">Spring Boot <span class="badge badge-jpql">@Transactional</span></div>
+<pre><span class="ann">@Service</span>
+<span class="kw">public class</span> StudentService {
+
+    <span class="ann">@Transactional</span>   <span class="cm">// auto-COMMIT on success, ROLLBACK on any RuntimeException</span>
+    <span class="kw">public void</span> transferStudent(Long studentId, Long newDeptId) {
+        Student s = repo.findById(studentId).orElseThrow();
+        s.setDepartment(deptRepo.findById(newDeptId).orElseThrow());
+        repo.save(s);
+        auditRepo.save(<span class="kw">new</span> AuditLog(<span class="val">"dept_change"</span>));
+    }
+
+    <span class="ann">@Transactional</span>(readOnly = <span class="val">true</span>)  <span class="cm">// skips dirty-check → faster SELECTs</span>
+    <span class="kw">public</span> List&lt;Student&gt; getAll() { <span class="kw">return</span> repo.findAll(); }
+
+    <span class="ann">@Transactional</span>(rollbackFor = Exception.class)  <span class="cm">// rollback on checked exceptions too</span>
+    <span class="kw">public void</span> riskyOperation() { ... }
+}</pre>
+<div class="note"><code>@Transactional</code> on a class applies to all methods. <code>readOnly=true</code> tells Hibernate to skip dirty-checking — always use it on GET service methods.</div>`
+},
+
+// ─────────────────────────────────────────────
+{ cat:'DDL-Adv', id:'views', title:'Views',
+  sub:'Virtual tables defined by a SELECT query',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DDL</span></div>
+<pre><span class="cm">-- Create a view</span>
+<span class="kw">CREATE VIEW</span> top_students <span class="kw">AS</span>
+    <span class="kw">SELECT</span> s.id, s.name, s.gpa, d.name <span class="kw">AS</span> dept
+    <span class="kw">FROM</span> <span class="tbl">students</span> s
+    <span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.department_id = d.id
+    <span class="kw">WHERE</span> s.gpa &gt;= <span class="val">3.5</span>;
+
+<span class="cm">-- Query the view</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> top_students <span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>;
+
+<span class="cm">-- Replace / update view</span>
+<span class="kw">CREATE OR REPLACE VIEW</span> top_students <span class="kw">AS</span>
+    <span class="kw">SELECT</span> s.id, s.name, s.gpa, d.name <span class="kw">AS</span> dept
+    <span class="kw">FROM</span> <span class="tbl">students</span> s
+    <span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.department_id = d.id
+    <span class="kw">WHERE</span> s.gpa &gt;= <span class="val">3.7</span>;
+
+<span class="cm">-- Drop view</span>
+<span class="kw">DROP VIEW IF EXISTS</span> top_students;</pre>
+<div class="cmd-label">JPA equivalent <span class="badge badge-jpql">@Subselect</span></div>
+<pre><span class="ann">@Entity</span>
+<span class="ann">@Immutable</span>
+<span class="ann">@Subselect</span>(<span class="val">"SELECT s.id, s.name, s.gpa, d.name AS dept FROM students s JOIN departments d ON s.department_id = d.id WHERE s.gpa &gt;= 3.5"</span>)
+<span class="kw">public class</span> TopStudent {
+    <span class="ann">@Id</span> <span class="kw">private</span> Long id;
+    <span class="kw">private</span> String name;
+    <span class="kw">private</span> Double gpa;
+    <span class="kw">private</span> String dept;
+}</pre>`
+},
+
+{ cat:'DDL-Adv', id:'stored', title:'Stored Procedures',
+  sub:'Reusable SQL routines with IN/OUT parameters',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DDL</span></div>
+<pre><span class="kw">DELIMITER</span> //
+<span class="kw">CREATE PROCEDURE</span> GetStudentsByDept(<span class="kw">IN</span> deptId <span class="kw">INT</span>)
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> department_id = deptId;
+<span class="kw">END</span> //
+<span class="kw">DELIMITER</span> ;
+
+<span class="kw">CALL</span> GetStudentsByDept(<span class="val">2</span>);
+
+<span class="cm">-- OUT parameter</span>
+<span class="kw">CREATE PROCEDURE</span> CountStudents(<span class="kw">IN</span> deptId <span class="kw">INT</span>, <span class="kw">OUT</span> total <span class="kw">INT</span>)
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT COUNT</span>(*) <span class="kw">INTO</span> total <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> department_id = deptId;
+<span class="kw">END</span>;</pre>
+<div class="cmd-label">Spring Boot <span class="badge badge-jpql">@Procedure / EntityManager</span></div>
+<pre><span class="ann">@Procedure</span>(procedureName = <span class="val">"GetStudentsByDept"</span>)
+List&lt;Student&gt; callGetByDept(Long deptId);
+
+<span class="cm">// Via EntityManager</span>
+StoredProcedureQuery q = em.createStoredProcedureQuery(<span class="val">"CountStudents"</span>);
+q.registerStoredProcedureParameter(<span class="val">"deptId"</span>, Long.class, ParameterMode.IN);
+q.registerStoredProcedureParameter(<span class="val">"total"</span>,  Long.class, ParameterMode.OUT);
+q.setParameter(<span class="val">"deptId"</span>, <span class="val">2L</span>);
+q.execute();
+Long total = (Long) q.getOutputParameterValue(<span class="val">"total"</span>);</pre>`
+},
+
+{ cat:'DDL-Adv', id:'triggers', title:'Triggers',
+  sub:'Auto-execute SQL on INSERT, UPDATE, DELETE events',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DDL</span></div>
+<pre><span class="cm">-- BEFORE INSERT: validate age</span>
+<span class="kw">DELIMITER</span> //
+<span class="kw">CREATE TRIGGER</span> before_student_insert
+<span class="kw">BEFORE INSERT ON</span> <span class="tbl">students</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">IF NEW</span>.age &lt; <span class="val">16</span> <span class="kw">THEN</span>
+        <span class="kw">SIGNAL SQLSTATE</span> <span class="val">'45000'</span> <span class="kw">SET MESSAGE_TEXT</span> = <span class="val">'Age must be at least 16'</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span> //
+
+<span class="cm">-- AFTER UPDATE: log changes</span>
+<span class="kw">CREATE TRIGGER</span> after_student_update
+<span class="kw">AFTER UPDATE ON</span> <span class="tbl">students</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">INSERT INTO</span> <span class="tbl">audit_log</span> (student_id, old_email, new_email, changed_at)
+    <span class="kw">VALUES</span> (<span class="kw">NEW</span>.id, <span class="kw">OLD</span>.email, <span class="kw">NEW</span>.email, <span class="kw">NOW</span>());
+<span class="kw">END</span> //
+<span class="kw">DELIMITER</span> ;
+
+<span class="cm">-- Drop trigger</span>
+<span class="kw">DROP TRIGGER IF EXISTS</span> before_student_insert;</pre>
+<div class="info">JPA does not map to DB triggers directly. Use <code>@PrePersist</code>, <code>@PreUpdate</code>, <code>@PostPersist</code> lifecycle callbacks for equivalent logic in Java.</div>
+<pre><span class="ann">@Entity</span>
+<span class="kw">public class</span> Student {
+    <span class="ann">@PrePersist</span>
+    <span class="kw">public void</span> validate() {
+        <span class="kw">if</span> (age != <span class="val">null</span> &amp;&amp; age &lt; <span class="val">16</span>) <span class="kw">throw new</span> IllegalArgumentException(<span class="val">"Age &lt; 16"</span>);
+    }
+    <span class="ann">@PreUpdate</span>
+    <span class="kw">public void</span> onUpdate() { this.updatedAt = LocalDateTime.now(); }
+}</pre>`
+},
+
+{ cat:'Advanced', id:'cte', title:'CTEs (WITH clause)',
+  sub:'Named temporary result sets, including recursive CTEs',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span> <span class="badge badge-note">Use nativeQuery=true in JPA</span></div>
+<pre><span class="cm">-- Basic CTE</span>
+<span class="kw">WITH</span> high_gpa <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">gpa</span> &gt;= <span class="val">3.5</span>
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> high_gpa <span class="kw">ORDER BY</span> <span class="col">name</span>;
+
+<span class="cm">-- Multiple CTEs</span>
+<span class="kw">WITH</span>
+    dept_stats <span class="kw">AS</span> (
+        <span class="kw">SELECT</span> <span class="col">department_id</span>, <span class="kw">AVG</span>(<span class="col">gpa</span>) avg_gpa
+        <span class="kw">FROM</span> <span class="tbl">students</span>
+        <span class="kw">GROUP BY</span> <span class="col">department_id</span>
+    ),
+    dept_names <span class="kw">AS</span> (
+        <span class="kw">SELECT</span> <span class="col">id</span>, <span class="col">name</span> <span class="kw">FROM</span> <span class="tbl">departments</span>
+    )
+<span class="kw">SELECT</span> d.name <span class="kw">AS</span> dept, s.avg_gpa
+<span class="kw">FROM</span> dept_stats s
+<span class="kw">JOIN</span> dept_names d <span class="kw">ON</span> s.department_id = d.id;
+
+<span class="cm">-- Recursive CTE (employee hierarchy example)</span>
+<span class="kw">WITH RECURSIVE</span> emp_tree <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, name, manager_id, <span class="val">1</span> <span class="kw">AS</span> level
+    <span class="kw">FROM</span> <span class="tbl">employees</span>
+    <span class="kw">WHERE</span> manager_id <span class="kw">IS NULL</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> e.id, e.name, e.manager_id, et.level + <span class="val">1</span>
+    <span class="kw">FROM</span> <span class="tbl">employees</span> e
+    <span class="kw">JOIN</span> emp_tree et <span class="kw">ON</span> e.manager_id = et.id
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> emp_tree;</pre>
+<div class="cmd-label">JPQL <span class="badge badge-jpql">@Query</span></div>
+<pre><span class="cm">// CTEs are NOT supported in JPQL — use native query</span>
+<span class="ann">@Query</span>(value = <span class="val">"WITH high_gpa AS (SELECT * FROM students WHERE gpa &gt;= 3.5) SELECT * FROM high_gpa"</span>,
+       nativeQuery = <span class="val">true</span>)
+List&lt;Object[]&gt; findHighGpaStudents();</pre>`
+},
+
+{ cat:'Advanced', id:'json', title:'JSON functions',
+  sub:'Store, query, and manipulate JSON data in MySQL 8+',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span> <span class="badge badge-note">MySQL 8+ specific</span></div>
+<pre><span class="cm">-- Create table with JSON column</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">student_profiles</span> (
+    <span class="col">id</span> <span class="kw">BIGINT PRIMARY KEY</span>,
+    <span class="col">profile</span> <span class="kw">JSON</span>
+);
+
+<span class="cm">-- Insert JSON data</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">student_profiles</span> (<span class="col">id</span>, <span class="col">profile</span>)
+<span class="kw">VALUES</span> (
+    <span class="val">1</span>,
+    <span class="val">'{"name": "Al Mahmud", "age": 22, "skills": ["Java", "SQL"]}'</span>
+);
+
+<span class="cm">-- Extract JSON value</span>
+<span class="kw">SELECT</span> <span class="col">id</span>, <span class="kw">JSON_EXTRACT</span>(<span class="col">profile</span>, <span class="val">'$.name'</span>) <span class="kw">AS</span> name
+<span class="kw">FROM</span> <span class="tbl">student_profiles</span>;
+
+<span class="cm">-- Shorthand -&gt; operator (returns JSON, not string)</span>
+<span class="kw">SELECT</span> <span class="col">profile</span><span class="kw">-&gt;</span><span class="val">'$.name'</span> <span class="kw">FROM</span> <span class="tbl">student_profiles</span>;
+
+<span class="cm">-- -&gt;&gt; returns string</span>
+<span class="kw">SELECT</span> <span class="col">profile</span><span class="kw">-&gt;&gt;</span><span class="val">'$.name'</span> <span class="kw">FROM</span> <span class="tbl">student_profiles</span>;
+
+<span class="cm">-- Query inside JSON array</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">student_profiles</span>
+<span class="kw">WHERE JSON_CONTAINS</span>(<span class="col">profile</span>, <span class="val">'"SQL"'</span>, <span class="val">'$.skills'</span>);
+
+<span class="cm">-- Update JSON field</span>
+<span class="kw">UPDATE</span> <span class="tbl">student_profiles</span>
+<span class="kw">SET</span> <span class="col">profile</span> = <span class="kw">JSON_SET</span>(<span class="col">profile</span>, <span class="val">'$.age'</span>, <span class="val">23</span>)
+<span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">1</span>;
+
+<span class="cm">-- Add to JSON array</span>
+<span class="kw">UPDATE</span> <span class="tbl">student_profiles</span>
+<span class="kw">SET</span> <span class="col">profile</span> = <span class="kw">JSON_ARRAY_APPEND</span>(<span class="col">profile</span>, <span class="val">'$.skills'</span>, <span class="val">'"Python"'</span>)
+<span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">1</span>;
+
+<span class="cm">-- Generate JSON from relational data</span>
+<span class="kw">SELECT JSON_OBJECT</span>(<span class="val">'id'</span>, id, <span class="val">'name'</span>, name, <span class="val">'gpa'</span>, gpa)
+<span class="kw">FROM</span> <span class="tbl">students</span>;`;
+
+<div class="cmd-label">JPA <span class="badge badge-jpql">@Column(columnDefinition = "JSON")</span></div>
+<pre><span class="cm">// Spring Boot with Hibernate 6+</span>
+<span class="ann">@Entity</span>
+<span class="kw">public class</span> StudentProfile {
+    <span class="ann">@Id</span> <span class="kw">private</span> Long id;
+    <span class="ann">@Column</span>(columnDefinition = <span class="val">"JSON"</span>)
+    <span class="kw">private</span> String profile; <span class="cm">// store as JSON string</span>
+}
+
+<span class="cm">// Or use Jackson with @Type annotation (Hibernate 5)</span>
+<span class="ann">@Type</span>(type = <span class="val">"json"</span>)
+<span class="kw">private</span> Map&lt;String, Object&gt; profile;</pre>`
+},
+
+{ cat:'Advanced', id:'fulltext', title:'Full-text search',
+  sub:'Natural language search in TEXT columns',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span> <span class="badge badge-note">MySQL InnoDB/MyISAM</span></div>
+<pre><span class="cm">-- Create fulltext index</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span>
+<span class="kw">ADD FULLTEXT INDEX</span> ft_name_email (<span class="col">name</span>, <span class="col">email</span>);
+
+<span class="cm">-- Natural language search</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE MATCH</span>(<span class="col">name</span>, <span class="col">email</span>) <span class="kw">AGAINST</span>(<span class="val">'Al Mahmud'</span> <span class="kw">IN NATURAL LANGUAGE MODE</span>);
+
+<span class="cm">-- Boolean search (+, -, &gt;, &lt; operators)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE MATCH</span>(<span class="col">name</span>, <span class="col">email</span>)
+<span class="kw">AGAINST</span>(<span class="val">'+Al -Mahmud'</span> <span class="kw">IN BOOLEAN MODE</span>);
+
+<span class="cm">-- Relevance score</span>
+<span class="kw">SELECT</span> <span class="col">name</span>, <span class="kw">MATCH</span>(<span class="col">name</span>, <span class="col">email</span>) <span class="kw">AGAINST</span>(<span class="val">'Al Mahmud'</span>) <span class="kw">AS</span> relevance
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE MATCH</span>(<span class="col">name</span>, <span class="col">email</span>) <span class="kw">AGAINST</span>(<span class="val">'Al Mahmud'</span>);</pre>
+<div class="info">JPQL does NOT support full-text search directly. Use native query or integrate Elasticsearch for advanced search capabilities.</div>`
+},
+
+{ cat:'Advanced', id:'locks', title:'Locking strategies',
+  sub:'Pessimistic and optimistic locking to handle concurrency',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DQL</span> <span class="badge badge-note">MySQL InnoDB</span></div>
+<pre><span class="cm">-- FOR UPDATE: lock selected rows for updates</span>
+<span class="kw">START TRANSACTION</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">1</span> <span class="kw">FOR UPDATE</span>;
+
+<span class="kw">UPDATE</span> <span class="tbl">students</span> <span class="kw">SET</span> <span class="col">gpa</span> = <span class="val">4.0</span> <span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">1</span>;
+<span class="kw">COMMIT</span>;
+
+<span class="cm">-- FOR UPDATE with SKIP LOCKED (skip locked rows)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> <span class="col">gpa</span> &lt; <span class="val">2.0</span>
+<span class="kw">ORDER BY</span> <span class="col">id</span>
+<span class="kw">LIMIT</span> <span class="val">1</span>
+<span class="kw">FOR UPDATE SKIP LOCKED</span>;
+
+<span class="cm">-- NOWAIT: don't wait if row is locked</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> <span class="col">id</span> = <span class="val">1</span> <span class="kw">FOR UPDATE NOWAIT</span>;</pre>
+<div class="cmd-label">JPA locking <span class="badge badge-jpml">@Lock</span></div>
+<pre><span class="ann">@Lock</span>(LockModeType.PESSIMISTIC_WRITE)
+<span class="ann">@Query</span>(<span class="val">"SELECT s FROM Student s WHERE s.id = :id"</span>)
+Student findByIdWithLock(<span class="ann">@Param</span>(<span class="val">"id"</span>) Long id);
+
+<span class="cm">// Optimistic Locking — add @Version field</span>
+<span class="ann">@Version</span>
+<span class="kw">private</span> Long version;
+
+<span class="cm">// Hibernate throws OptimisticLockException if version mismatch</span></pre>`
+},
+
+{ cat:'DCL', id:'users-privileges', title:'Users & Privileges',
+  sub:'Create users and grant/revoke database permissions',
+  html:`
+<div class="cmd-label">SQL <span class="badge badge-sql">DCL</span></div>
+<pre><span class="cm">-- Create a new user</span>
+<span class="kw">CREATE USER</span> <span class="val">'app_user'</span><span class="kw">@</span><span class="val">'localhost'</span> IDENTIFIED BY <span class="val">'secure_password'</span>;
+
+<span class="cm">-- Grant privileges on a specific database</span>
+<span class="kw">GRANT SELECT, INSERT, UPDATE, DELETE</span>
+<span class="kw">ON</span> <span class="tbl">school_db</span>.<span class="tbl">*</span>
+<span class="kw">TO</span> <span class="val">'app_user'</span><span class="kw">@</span><span class="val">'localhost'</span>;
+
+<span class="cm">-- Grant all privileges</span>
+<span class="kw">GRANT ALL PRIVILEGES</span>
+<span class="kw">ON</span> <span class="tbl">school_db</span>.<span class="tbl">*</span>
+<span class="kw">TO</span> <span class="val">'app_user'</span><span class="kw">@</span><span class="val">'localhost'</span>
+<span class="kw">WITH GRANT OPTION</span>;
+
+<span class="cm">-- Show user privileges</span>
+<span class="kw">SHOW GRANTS FOR</span> <span class="val">'app_user'</span><span class="kw">@</span><span class="val">'localhost'</span>;
+
+<span class="cm">-- Revoke privileges</span>
+<span class="kw">REVOKE DELETE</span> <span class="kw">ON</span> <span class="tbl">school_db</span>.<span class="tbl">*</span>
+<span class="kw">FROM</span> <span class="val">'app_user'</span><span class="kw">@</span><span class="val">'localhost'</span>;
+
+<span class="cm">-- Drop user</span>
+<span class="kw">DROP USER</span> <span class="val">'app_user'</span><span class="kw">@</span><span class="val">'localhost'</span>;
+
+<span class="cm">-- Update user password</span>
+<span class="kw">ALTER USER</span> <span class="val">'app_user'</span><span class="kw">@</span><span class="val">'localhost'</span> IDENTIFIED BY <span class="val">'new_password'</span>;</pre>
+<div class="cmd-label">Spring Boot <span class="badge badge-jpql">application.properties</span></div>
+<pre><span class="cm"># Configure database credentials</span>
+spring.datasource.url=jdbc:mysql://localhost:3306/school_db
+spring.datasource.username=app_user
+spring.datasource.password=secure_password</pre>`
+}
+
+];
+
+// ─── build sidebar & content ─────────────────
+function buildNav() {
+  const nav = document.getElementById('nav-content');
+  let html = '';
+  let cats = [...new Set(sections.map(s => s.cat))];
+  cats.forEach(cat => {
+    html += `<div class="cat-label">${cat}</div>`;
+    sections.filter(s => s.cat === cat).forEach(s => {
+      html += `<div class="nav-item" data-id="${s.id}" onclick="scrollTo('${s.id}')">${s.title}</div>`;
+    });
+  });
+  nav.innerHTML = html;
+}
+
+function buildContent() {
+  const main = document.getElementById('main');
+  let html = '';
+  sections.forEach(s => {
+    html += `<div class="section" id="sec-${s.id}">
+      <div class="sec-title">${s.title}</div>
+      <div class="sec-sub">${s.sub}</div>
+      ${s.html}
+    </div>`;
+  });
+  main.innerHTML = html;
+}
+
+function scrollTo(id) {
+  document.getElementById(`sec-${id}`).scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.nav-item[data-id="${id}"]`).classList.add('active');
+}
+
+function filterNav(val) {
+  const q = val.toLowerCase().trim();
+  document.querySelectorAll('.nav-item').forEach(el => {
+    const txt = el.textContent.toLowerCase();
+    el.style.display = (!q || txt.includes(q)) ? 'block' : 'none';
+  });
+  document.querySelectorAll('.cat-label').forEach(el => {
+    const next = el.nextElementSibling;
+    let visible = false;
+    while (next && next.classList.contains('nav-item')) {
+      if (next.style.display !== 'none') visible = true;
+      next = next.nextElementSibling;
+    }
+    el.style.display = visible ? 'block' : 'none';
+  });
+}
+
+// ─── init ──────────────────────────────────────
+buildNav();
+buildContent();
+
+// Set first nav item active
+const firstNav = document.querySelector('.nav-item');
+if (firstNav) firstNav.classList.add('active');
+
+// Highlight nav on scroll
+document.getElementById('main').addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('.section');
+  let current = '';
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if (rect.top <= 100) current = sec.id.replace('sec-', '');
+  });
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.id === current);
+  });
+});
+</script>
+</body>
+</html>
